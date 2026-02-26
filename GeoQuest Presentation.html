@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geo Quest – Host Presentation</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Open+Sans:wght@400;600&display=swap');
+
+:root {
+  --navy: #0B1F3A;
+  --teal: #1CA7A6;
+  --gold: #F4C430;
+  --white: #FFFFFF;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: #060f1e;
+  font-family: 'Open Sans', sans-serif;
+  color: var(--white);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ── MAP TEXTURE ── */
+.map-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  opacity: .045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1400 780'%3E%3Cpath fill='%23fff' d='M100,120 Q170,80 260,115 Q340,148 380,105 Q430,60 510,92 Q590,124 620,82 L660,105 Q710,138 760,100 Q815,60 880,98 Q945,132 990,100 Q1040,66 1100,100 Q1160,132 1210,100 Q1270,66 1330,100 L1400,90 L1400,250 Q1350,225 1290,248 Q1220,272 1155,245 Q1085,218 1020,245 Q955,272 890,245 Q825,218 760,245 Q700,270 640,243 Q570,215 505,243 Q440,270 375,243 Q310,216 245,243 Q180,270 120,243 L60,228 L0,248 L0,120 Z'/%3E%3Cpath fill='%23fff' d='M0,380 Q80,355 160,380 Q240,405 320,378 Q400,352 480,380 Q555,406 625,378 Q700,350 775,380 Q850,408 925,378 Q1000,350 1075,380 Q1150,408 1225,378 Q1300,350 1400,380 L1400,490 Q1320,512 1240,488 Q1155,462 1070,488 Q985,514 900,488 Q815,462 730,488 Q645,514 560,488 Q475,462 390,488 Q305,514 220,488 Q140,465 60,488 L0,478 Z'/%3E%3C/svg%3E");
+  background-size: cover;
+}
+
+/* ── SLIDE CONTAINER ── */
+.slides { flex:1; position:relative; overflow:hidden; }
+
+.slide {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  padding: 4vh 5vw;
+  opacity: 0; transform: translateX(60px);
+  transition: opacity .45s ease, transform .45s ease;
+  pointer-events: none; z-index: 1;
+}
+.slide.active {
+  opacity: 1; transform: translateX(0);
+  pointer-events: all; z-index: 2;
+}
+.slide.exit {
+  opacity: 0; transform: translateX(-60px);
+  z-index: 1;
+}
+
+/* ── SHARED COMPONENTS ── */
+.gold-border-frame {
+  position: absolute; inset: 10px;
+  border: 2px solid rgba(244,196,48,.22);
+  border-radius: 18px; pointer-events: none;
+}
+.teal-line { height: 2px; background: linear-gradient(90deg,var(--teal),transparent); border-radius:2px; margin: 1.2vh 0 2vh; }
+.gold-line  { height: 3px; background: var(--gold); width: 80px; border-radius:2px; margin: 1.5vh auto; }
+
+.slide-tag {
+  font-family: 'Montserrat', sans-serif; font-weight:700;
+  font-size: clamp(.55rem,1.1vw,.78rem);
+  letter-spacing: 3px; text-transform: uppercase;
+  color: var(--teal); margin-bottom: .6vh;
+}
+.slide-title {
+  font-family: 'Montserrat', sans-serif; font-weight:900;
+  font-size: clamp(1.4rem,3.5vw,2.6rem);
+  color: var(--gold); line-height:1.1;
+}
+.slide-sub {
+  font-size: clamp(.65rem,1.3vw,.9rem);
+  color: rgba(255,255,255,.6); margin-top:.4vh;
+}
+
+.card {
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(28,167,166,.25);
+  border-radius: 14px;
+  padding: clamp(10px,2vh,22px) clamp(12px,2vw,26px);
+}
+
+/* ── SLIDE 1 – WELCOME ── */
+#s1 {
+  background: linear-gradient(135deg,#0d2545 0%,#0B1F3A 55%,#080f1c 100%);
+  align-items: center; justify-content: center; text-align: center;
+}
+#s1 .pin { font-size: clamp(2.5rem,6vw,5rem); animation: bounce 2s infinite; }
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+#s1 h1 {
+  font-family:'Montserrat',sans-serif; font-weight:900;
+  font-size: clamp(3rem,9vw,7rem);
+  color: var(--gold); letter-spacing: 6px;
+  text-shadow: 0 0 40px rgba(244,196,48,.45);
+  line-height:1;
+}
+#s1 .globe { font-size: clamp(1.5rem,4vw,3rem); margin: .5vh 0; }
+#s1 .s1-sub {
+  font-family:'Montserrat',sans-serif; font-weight:700;
+  font-size: clamp(.8rem,2.2vw,1.4rem);
+  color: var(--teal); letter-spacing:4px; text-transform:uppercase;
+  margin: 1.5vh 0 .8vh;
+}
+#s1 .s1-tagline {
+  font-size: clamp(.75rem,1.8vw,1.1rem);
+  color: rgba(255,255,255,.8); font-style:italic; margin-bottom:.5vh;
+}
+#s1 .s1-desc {
+  font-size: clamp(.65rem,1.4vw,.9rem);
+  color: rgba(255,255,255,.5); letter-spacing:1px;
+}
+#s1 .host-badge {
+  margin-top: 3vh;
+  background: rgba(244,196,48,.1); border:1.5px solid var(--gold);
+  border-radius: 30px; padding: .8vh 2.5vw;
+  font-family:'Montserrat',sans-serif; font-weight:700;
+  font-size: clamp(.65rem,1.4vw,.88rem); color: var(--gold);
+  letter-spacing:2px; text-transform:uppercase;
+  animation: pulse 2.5s infinite;
+}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 rgba(244,196,48,0)}50%{box-shadow:0 0 20px rgba(244,196,48,.35)}}
+
+/* ── SLIDE 2 – OVERVIEW ── */
+#s2 { background: linear-gradient(140deg,#0c2040,#0B1F3A,#081628); }
+.overview-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px,1.5vw,18px);
+  flex:1; margin-top:1vh;
+}
+.ov-card {
+  background: rgba(255,255,255,.04);
+  border:1px solid rgba(28,167,166,.22);
+  border-radius:14px;
+  padding: clamp(12px,2vh,22px) clamp(12px,2vw,22px);
+  display:flex; gap:14px; align-items:flex-start;
+}
+.ov-num {
+  font-family:'Montserrat',sans-serif; font-weight:900;
+  font-size: clamp(1.8rem,4vw,3.2rem);
+  color: rgba(244,196,48,.2); line-height:1; flex-shrink:0;
+}
+.ov-body strong {
+  display:block; font-family:'Montserrat',sans-serif; font-weight:700;
+  font-size: clamp(.7rem,1.6vw,1rem); color:var(--white); margin-bottom:.4vh;
+}
+.ov-body span { font-size: clamp(.6rem,1.3vw,.82rem); color:rgba(255,255,255,.55); line-height:1.5; }
+.goal-banner {
+  margin-top:1.5vh;
+  background: rgba(244,196,48,.1); border:1.5px solid rgba(244,196,48,.45);
+  border-radius:12px; padding:1.2vh 2vw;
+  display:flex; align-items:center; gap:12px;
+}
+.goal-banner p {
+  font-family:'Montserrat',sans-serif; font-weight:700;
+  font-size: clamp(.7rem,1.6vw,1rem); color:var(--gold); letter-spacing:1px;
+}
+
+/* ── SLIDE 3 – LEVEL 1 ── */
+#s3 { background: linear-gradient(140deg,#0c2040,#0B1F3A,#081628); }
+.level-layout { display:grid; grid-template-columns:1fr 1.6fr; gap:clamp(10px,2vw,22px); flex:1; margin-top:1vh; }
+.lvl-badge-col { display:flex; flex-direction:column; gap:clamp(8px,1.5vh,16px); }
+.big-badge {
+  background: linear-gradient(135deg,#1a3560,#0d2040);
+  border:2.5px solid var(--gold); border-radius:16px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding: 2.5vh 1vw; gap:.5vh;
+  box-shadow:0 0 30px rgba(244,196,48,.2);
+}
+.big-badge .bb-label { font-family:'Montserrat',sans-serif; font-weight:700; font-size:clamp(.55rem,1.1vw,.75rem); color:var(--teal); letter-spacing:3px; text-transform:uppercase; }
+.big-badge .bb-num { font-family:'Montserrat',sans-serif; font-weight:900; font-size:clamp(2.5rem,7vw,5.5rem); color:var(--gold); line-height:1; }
+.big-badge .bb-flag { font-size:clamp(1.5rem,4vw,3rem); }
+.big-badge .bb-name { font-family:'Montserrat',sans-serif; font-weight:900; font-size:clamp(.8rem,2vw,1.3rem); color:var(--white); }
+.stat-pills { display:flex; flex-direction:column; gap:8px; }
+.stat-pill {
+  background:rgba(28,167,166,.1); border:1px solid rgba(28,167,166,.3);
+  border-radius:10px; padding:.8vh 1.2vw;
+  font-size:clamp(.6rem,1.3vw,.82rem); color:var(--teal);
+  display:flex; align-items:center; gap:8px;
+}
+.stat-pill strong { color:var(--white); font-family:'Montserrat',sans-serif; font-weight:700; }
+.lvl-rules-col { display:flex; flex-direction:column; gap:clamp(8px,1.2vh,14px); }
+.rule-row {
+  background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07);
+  border-radius:12px; padding:clamp(10px,1.5vh,18px) clamp(12px,1.5vw,20px);
+  display:flex; align-items:flex-start; gap:12px;
+}
+.rule-row .rr-icon { font-size:clamp(1.2rem,2.5vw,1.8rem); flex-shrink:0; margin-top:2px; }
+.rule-row strong { display:block; font-family:'Montserrat',sans-serif; font-weight:700; font-size:clamp(.65rem,1.4vw,.9rem); color:var(--gold); margin-bottom:3px; }
+.rule-row p { font-size:clamp(.58rem,1.2vw,.78rem); color:rgba(255,255,255,.6); line-height:1.45; }
+.example-tag { display:inline-block; background:rgba(244,196,48,.15); border:1px solid rgba(244,196,48,.4); border-radius:6px; padding:2px 10px; font-size:clamp(.55rem,1.1vw,.72rem); color:var(--gold); margin-top:4px; }
+.unlock-bar {
+  margin-top:auto;
+  background:rgba(255,255,255,.04); border:1px solid rgba(244,196,48,.3);
+  border-radius:10px; padding:1vh 1.5vw;
+  display:flex; align-items:center; gap:10px;
+  font-size:clamp(.6rem,1.3vw,.8rem); color:rgba(255,255,255,.6);
+}
+.unlock-bar strong { color:var(--gold); font-family:'Montserrat',sans-serif; }
+
+/* ── SLIDE 4 – LEVELS 2 & 3 ── */
+#s4 { background: linear-gradient(140deg,#0c2040,#0B1F3A,#081628); }
+.dual-level { display:grid; grid-template-columns:1fr 1fr; gap:clamp(10px,2vw,22px); flex:1; margin-top:1vh; }
+.dl-card {
+  background:rgba(255,255,255,.04); border-radius:16px;
+  padding:clamp(14px,2.5vh,28px) clamp(14px,2vw,26px);
+  display:flex; flex-direction:column; gap:clamp(8px,1.2vh,14px);
+  border:1px solid rgba(28,167,166,.25);
+}
+.dl-card.l3 { border-color:rgba(244,196,48,.3); }
+.dl-head { display:flex; align-items:center; gap:14px; }
+.dl-circle {
+  width:clamp(44px,6vw,64px); height:clamp(44px,6vw,64px);
+  border-radius:50%; border:2.5px solid var(--gold);
+  background:rgba(244,196,48,.1); display:flex; flex-direction:column;
+  align-items:center; justify-content:center; flex-shrink:0;
+}
+.dl-circle.c3 { border-color:var(--teal); background:rgba(28,167,166,.1); }
+.dl-circle .dc-lbl { font-family:'Montserrat',sans-serif; font-weight:700; font-size:clamp(.45rem,.9vw,.6rem); color:var(--teal); letter-spacing:1px; text-transform:uppercase; }
+.dl-circle .dc-num { font-family:'Montserrat',sans-serif; font-weight:900; font-size:clamp(1.2rem,2.8vw,2rem); color:var(--gold); line-height:1; }
+.dl-circle.c3 .dc-num { color:var(--teal); }
+.dl-info h3 { font-family:'Montserrat',sans-serif; font-weight:900; font-size:clamp(.85rem,2vw,1.35rem); color:var(--white); }
+.dl-info h3 span { color:var(--teal); }
+.dl-info .dl-flag { font-size:clamp(1rem,2.5vw,1.6rem); }
+.q-badge {
+  background:rgba(244,196,48,.12); border:1px solid rgba(244,196,48,.35);
+  border-radius:8px; padding:.5vh 1vw;
+  font-family:'Montserrat',sans-serif; font-weight:700;
+  font-size:clamp(.58rem,1.2vw,.78rem); color:var(--gold);
+  display:inline-block; width:fit-content;
+}
+.dl-card.l3 .q-badge { background:rgba(28,167,166,.12); border-color:rgba(28,167,166,.35); color:var(--teal); }
+.dl-rules { display:flex; flex-direction:column; gap:6px; }
+.dl-rules li { list-style:none; font-size:clamp(.58rem,1.2vw,.78rem); color:rgba(255,255,255,.65); line-height:1.5; }
+.dl-rules li::before { content:"• "; color:var(--teal); }
+.diff-badge {
+  margin-top:auto; text-align:center; padding:.7vh;
+  border-radius:8px; font-family:'Montserrat',sans-serif; font-weight:700;
+  font-size:clamp(.58rem,1.2vw,.78rem); letter-spacing:1px; text-transform:uppercase;
+}
+.diff-badge.med  { background:rgba(28,167,166,.15);  color:var(--teal); border:1px solid rgba(28,167,166,.35); }
+.diff-badge.hard { background:rgba(244,196,48,.12); color:var(--gold); border:1px solid rgba(244,196,48,.35); }
+.shared-footer { margin-top:1.5vh; display:flex; gap:clamp(6px,1vw,12px); }
+.sf-pill {
+  flex:1; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08);
+  border-radius:8px; padding:.8vh .5vw; text-align:center;
+  font-size:clamp(.52rem,1.1vw,.72rem); color:rgba(255,255,255,.55);
+}
+.sf-pill strong { display:block; font-family:'Montserrat',sans-serif; font-weight:700; color:var(--teal); margin-bottom:2px; }
+
+/* ── SLIDE 5 – SCORING ── */
+#s5 { background: linear-gradient(140deg,#0c2040,#0B1F3A,#081628); }
+.scoring-layout { display:grid; grid-template-columns:1fr 1.2fr; gap:clamp(12px,2vw,24px); flex:1; margin-top:1vh; }
+.pts-col { display:flex; flex-direction:column; gap:clamp(8px,1.5vh,16px); }
+.pt-card {
+  border-radius:14px; padding:clamp(14px,2.5vh,26px) clamp(14px,2vw,22px);
+  display:flex; align-items:center; gap:16px; flex:1;
+}
+.pt-card.correct { background:rgba(28,167,166,.1); border:1.5px solid rgba(28,167,166,.45); }
+.pt-card.wrong   { background:rgba(255,90,90,.07); border:1.5px solid rgba(255,90,90,.3); }
+.pt-icon { font-size:clamp(1.5rem,3.5vw,2.8rem); }
+.pt-info .pt-val { font-family:'Montserrat',sans-serif; font-weight:900; font-size:clamp(2rem,5vw,4rem); line-height:1; }
+.pt-card.correct .pt-val { color:var(--teal); }
+.pt-card.wrong .pt-val   { color:#ff6b6b; }
+.pt-info .pt-lbl { font-size:clamp(.62rem,1.3vw,.85rem); color:rgba(255,255,255,.6); margin-top:.3vh; }
+.results-col { display:flex; flex-direction:column; gap:clamp(8px,1.2vh,14px); }
+.res-header {
+  font-family:'Montserrat',sans-serif; font-weight:700;
+  font-size:clamp(.65rem,1.3vw,.85rem); color:var(--teal);
+  letter-spacing:2px; text-transform:uppercase; margin-bottom:.2vh;
+}
+.res-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; flex:1; }
+.res-item {
+  background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07);
+  border-radius:10px; padding:clamp(8px,1.5vh,16px) clamp(8px,1.5vw,16px);
+  display:flex; align-items:center; gap:10px;
+}
+.res-item .ri { font-size:clamp(1rem,2.5vw,1.6rem); }
+.res-item strong { display:block; font-family:'Montserrat',sans-serif; font-weight:700; font-size:clamp(.6rem,1.3vw,.82rem); color:var(--white); }
+.res-item span { font-size:clamp(.52rem,1.1vw,.7rem); color:rgba(255,255,255,.45); }
+.champion-bar {
+  margin-top:auto;
+  background:linear-gradient(90deg,rgba(244,196,48,.12),rgba(28,167,166,.12));
+  border:2px solid var(--gold); border-radius:14px;
+  padding:1.5vh 2vw; display:flex; align-items:center; justify-content:center; gap:14px;
+  animation:pulse 3s infinite;
+}
+.champion-bar p { font-family:'Montserrat',sans-serif; font-weight:900; font-size:clamp(.75rem,1.8vw,1.15rem); color:var(--gold); letter-spacing:2px; text-align:center; }
+
+/* ── SLIDE 6 – ARE YOU READY ── */
+#s6 {
+  background:linear-gradient(135deg,#0d2545 0%,#0B1F3A 55%,#080f1c 100%);
+  align-items:center; justify-content:center; text-align:center;
+}
+#s6 .rocket { font-size:clamp(2.5rem,7vw,5.5rem); animation:float 3s ease-in-out infinite; }
+@keyframes float{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-18px) rotate(5deg)}}
+#s6 h2 { font-family:'Montserrat',sans-serif; font-weight:900; font-size:clamp(1.5rem,5vw,3.8rem); color:var(--white); line-height:1.2; margin:2vh 0 1vh; }
+#s6 h2 span { color:var(--gold); }
+#s6 .ready-sub { font-size:clamp(.7rem,1.8vw,1.1rem); color:rgba(255,255,255,.6); margin-bottom:3vh; }
+.start-btn {
+  background:var(--gold); color:var(--navy);
+  font-family:'Montserrat',sans-serif; font-weight:900;
+  font-size:clamp(.8rem,2vw,1.2rem); letter-spacing:3px; text-transform:uppercase;
+  padding:1.4vh 3.5vw; border-radius:50px; display:inline-block;
+  box-shadow:0 4px 30px rgba(244,196,48,.5);
+  animation:pulse 2s infinite;
+}
+.planet-row { display:flex; gap:clamp(12px,2.5vw,30px); margin-top:3.5vh; font-size:clamp(1rem,2.5vw,1.8rem); }
+
+/* ── BOTTOM BAR ── */
+.bottom-bar {
+  height:60px; background:rgba(0,0,0,.45);
+  backdrop-filter:blur(10px);
+  border-top:1px solid rgba(255,255,255,.07);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 3vw; gap:12px; z-index:10; flex-shrink:0;
+}
+.slide-dots { display:flex; gap:8px; }
+.dot {
+  width:10px; height:10px; border-radius:50%;
+  background:rgba(255,255,255,.2); cursor:pointer;
+  transition:all .25s; border:1.5px solid transparent;
+}
+.dot.active { background:var(--gold); border-color:var(--gold); transform:scale(1.25); }
+.dot:hover:not(.active) { background:rgba(255,255,255,.4); }
+.nav-info {
+  font-family:'Montserrat',sans-serif; font-weight:700;
+  font-size:.72rem; color:rgba(255,255,255,.35); letter-spacing:2px; text-transform:uppercase;
+}
+.nav-btns { display:flex; gap:8px; }
+.nb {
+  width:40px; height:40px; border-radius:50%;
+  background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12);
+  color:var(--white); font-size:1.1rem; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition:all .2s;
+}
+.nb:hover { background:var(--gold); border-color:var(--gold); color:var(--navy); }
+.branding {
+  font-family:'Montserrat',sans-serif; font-weight:900;
+  font-size:.78rem; color:rgba(244,196,48,.4); letter-spacing:3px;
+}
+</style>
+</head>
+<body>
+
+<div class="slides">
+
+  <!-- ═══ SLIDE 1 – WELCOME ═══ -->
+  <div class="slide active" id="s1">
+    <div class="map-bg"></div>
+    <div class="gold-border-frame"></div>
+    <div class="pin">📍</div>
+    <h1>GEO QUEST</h1>
+    <div class="globe">🌍</div>
+    <div class="gold-line"></div>
+    <div class="s1-sub">A Tourist Spot Trivia Challenge</div>
+    <div class="s1-tagline">Explore. Guess. Conquer.</div>
+    <div class="s1-desc">Test your knowledge from the Philippines to the World!</div>
+    <div class="host-badge">⭐ &nbsp; Welcome, Players! Get Ready to Play &nbsp; ⭐</div>
+  </div>
+
+  <!-- ═══ SLIDE 2 – GAME OVERVIEW ═══ -->
+  <div class="slide" id="s2">
+    <div class="map-bg"></div>
+    <div class="slide-tag">📋 Game Overview</div>
+    <div class="slide-title">How the Game Works</div>
+    <div class="teal-line"></div>
+    <div class="overview-grid">
+      <div class="ov-card">
+        <div class="ov-num">01</div>
+        <div class="ov-body"><strong>🖼 Tourist Spot Image</strong><span>Every question reveals a photo of a famous tourist destination from around the world.</span></div>
+      </div>
+      <div class="ov-card">
+        <div class="ov-num">02</div>
+        <div class="ov-body"><strong>❓ Answer the Question</strong><span>A trivia question about the spot appears. Type or choose the correct answer.</span></div>
+      </div>
+      <div class="ov-card">
+        <div class="ov-num">03</div>
+        <div class="ov-body"><strong>🏅 Earn Points</strong><span>Each correct answer earns you 1 point. Wrong answers earn 0. Every point counts!</span></div>
+      </div>
+      <div class="ov-card">
+        <div class="ov-num">04</div>
+        <div class="ov-body"><strong>🔓 Unlock Levels</strong><span>Complete each level to unlock the next one. No skipping — play in order!</span></div>
+      </div>
+      <div class="ov-card">
+        <div class="ov-num">05</div>
+        <div class="ov-body"><strong>⏱ Time is Tracked</strong><span>Your completion time per level is recorded. Faster players with the same score rank higher!</span></div>
+      </div>
+      <div class="ov-card">
+        <div class="ov-num">06</div>
+        <div class="ov-body"><strong>🌍 3 Levels Total</strong><span>Philippines → Asia → World. Difficulty increases with each level. Can you conquer all three?</span></div>
+      </div>
+    </div>
+    <div class="goal-banner">
+      <span style="font-size:1.5rem">🎯</span>
+      <p>GOAL — Get the HIGHEST SCORE in the SHORTEST TIME to become the Geo Quest Champion!</p>
+    </div>
+  </div>
+
+  <!-- ═══ SLIDE 3 – LEVEL 1 ═══ -->
+  <div class="slide" id="s3">
+    <div class="map-bg"></div>
+    <div class="slide-tag">🇵🇭 Level Rules</div>
+    <div class="slide-title">Level 1 – Philippines</div>
+    <div class="teal-line"></div>
+    <div class="level-layout">
+      <div class="lvl-badge-col">
+        <div class="big-badge">
+          <div class="bb-label">Level</div>
+          <div class="bb-num">1</div>
+          <div class="bb-flag">🇵🇭</div>
+          <div class="bb-name">Philippines</div>
+        </div>
+        <div class="stat-pills">
+          <div class="stat-pill">✏️ &nbsp;<div><strong>Fill in the Blank</strong><br>Type your answer</div></div>
+          <div class="stat-pill">🔢 &nbsp;<div><strong>15 Questions</strong><br>About Philippine spots</div></div>
+          <div class="stat-pill">⏱ &nbsp;<div><strong>Time Recorded</strong><br>After all 15 questions</div></div>
+        </div>
+      </div>
+      <div class="lvl-rules-col">
+        <div class="rule-row">
+          <div class="rr-icon">🖼</div>
+          <div><strong>Image + Question Shown</strong><p>Each question displays a tourist spot photo and a question below it. Study the image carefully!</p></div>
+        </div>
+        <div class="rule-row">
+          <div class="rr-icon">⌨️</div>
+          <div><strong>Type Your Answer</strong><p>Fill in the blank with the correct spot name or answer. Spelling counts but it's not case-sensitive.</p></div>
+        </div>
+        <div class="rule-row">
+          <div class="rr-icon">✅</div>
+          <div>
+            <strong>Partial Answers Accepted</strong>
+            <p>You don't need to type the full official name.</p>
+            <span class="example-tag">💡 Example: "Cebu" ✓ = accepted for "Cebu City"</span>
+          </div>
+        </div>
+        <div class="unlock-bar">
+          <span style="font-size:1.3rem">🔓</span>
+          <p><strong>Unlock Requirement:</strong> Must complete all 15 questions to unlock Level 2 – Asia</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SLIDE 4 – LEVELS 2 & 3 ═══ -->
+  <div class="slide" id="s4">
+    <div class="map-bg"></div>
+    <div class="slide-tag">🌏 Level Rules</div>
+    <div class="slide-title">Levels 2 & 3 — Multiple Choice</div>
+    <div class="teal-line"></div>
+    <div class="dual-level">
+      <div class="dl-card">
+        <div class="dl-head">
+          <div class="dl-circle"><div class="dc-lbl">Level</div><div class="dc-num">2</div></div>
+          <div class="dl-info"><div class="dl-flag">🌏</div><h3>ASIA <span>Region</span></h3></div>
+        </div>
+        <div class="q-badge">📋 10 Questions · A B C D</div>
+        <ul class="dl-rules">
+          <li>Tourist spot image shown per question</li>
+          <li>4 choices — pick the correct one</li>
+          <li>Only ONE correct answer</li>
+          <li>Medium difficulty level</li>
+          <li>🔒 Requires Level 1 completed</li>
+        </ul>
+        <div class="diff-badge med">⚡ Medium Difficulty</div>
+      </div>
+      <div class="dl-card l3">
+        <div class="dl-head">
+          <div class="dl-circle c3"><div class="dc-lbl">Level</div><div class="dc-num">3</div></div>
+          <div class="dl-info"><div class="dl-flag">🗺</div><h3>WORLD <span>Wide</span></h3></div>
+        </div>
+        <div class="q-badge">📋 8 Questions · A B C D</div>
+        <ul class="dl-rules">
+          <li>Tourist spot image shown per question</li>
+          <li>4 choices — pick the correct one</li>
+          <li>Only ONE correct answer</li>
+          <li>Hardest difficulty — global landmarks</li>
+          <li>🔒 Requires Level 2 completed</li>
+        </ul>
+        <div class="diff-badge hard">🔥 Hard Difficulty</div>
+      </div>
+    </div>
+    <div class="shared-footer">
+      <div class="sf-pill"><strong>📸 Image Clue</strong>Every question has a photo hint</div>
+      <div class="sf-pill"><strong>🔘 One Answer</strong>Only one option is correct</div>
+      <div class="sf-pill"><strong>📈 Gets Harder</strong>Each level is more challenging</div>
+      <div class="sf-pill"><strong>⏱ Time Tracked</strong>Per level after completion</div>
+      <div class="sf-pill"><strong>🔒 Sequential</strong>Must unlock in order</div>
+    </div>
+  </div>
+
+  <!-- ═══ SLIDE 5 – SCORING ═══ -->
+  <div class="slide" id="s5">
+    <div class="map-bg"></div>
+    <div class="slide-tag">🏆 Scoring System</div>
+    <div class="slide-title">Scoring & Final Results</div>
+    <div class="teal-line"></div>
+    <div class="scoring-layout">
+      <div class="pts-col">
+        <div class="pt-card correct">
+          <div class="pt-icon">✅</div>
+          <div class="pt-info">
+            <div class="pt-val">+1</div>
+            <div class="pt-lbl">Point per correct answer</div>
+          </div>
+        </div>
+        <div class="pt-card wrong">
+          <div class="pt-icon">❌</div>
+          <div class="pt-info">
+            <div class="pt-val">0</div>
+            <div class="pt-lbl">Points for wrong answers</div>
+          </div>
+        </div>
+        <div class="card" style="border-color:rgba(244,196,48,.3)">
+          <div style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:clamp(.65rem,1.4vw,.88rem);color:var(--gold);margin-bottom:.6vh;">📊 Total Questions</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <span style="background:rgba(255,255,255,.06);border-radius:8px;padding:4px 12px;font-size:clamp(.58rem,1.2vw,.75rem);color:rgba(255,255,255,.7);">🇵🇭 Level 1 · 15 pts</span>
+            <span style="background:rgba(255,255,255,.06);border-radius:8px;padding:4px 12px;font-size:clamp(.58rem,1.2vw,.75rem);color:rgba(255,255,255,.7);">🌏 Level 2 · 10 pts</span>
+            <span style="background:rgba(255,255,255,.06);border-radius:8px;padding:4px 12px;font-size:clamp(.58rem,1.2vw,.75rem);color:rgba(255,255,255,.7);">🗺 Level 3 · 8 pts</span>
+            <span style="background:rgba(244,196,48,.15);border:1px solid rgba(244,196,48,.4);border-radius:8px;padding:4px 12px;font-size:clamp(.58rem,1.2vw,.75rem);color:var(--gold);font-weight:700;">🏅 Total · 33 pts</span>
+          </div>
+        </div>
+      </div>
+      <div class="results-col">
+        <div class="res-header">📋 Final Results Screen Shows:</div>
+        <div class="res-grid">
+          <div class="res-item"><div class="ri">🇵🇭</div><div><strong>Level 1 Score</strong><span>Philippines / 15 pts</span></div></div>
+          <div class="res-item"><div class="ri">🌏</div><div><strong>Level 2 Score</strong><span>Asia / 10 pts</span></div></div>
+          <div class="res-item"><div class="ri">🗺</div><div><strong>Level 3 Score</strong><span>World / 8 pts</span></div></div>
+          <div class="res-item"><div class="ri">🏅</div><div><strong>Total Score</strong><span>Out of 33 questions</span></div></div>
+          <div class="res-item"><div class="ri">⏱</div><div><strong>Time per Level</strong><span>Lvl 1 · Lvl 2 · Lvl 3</span></div></div>
+          <div class="res-item"><div class="ri">⚡</div><div><strong>Total Game Time</strong><span>Full run duration</span></div></div>
+        </div>
+        <div class="champion-bar">
+          <span style="font-size:1.4rem">⚡</span>
+          <p>FAST + ACCURATE = GEO QUEST CHAMPION 🏆</p>
+          <span style="font-size:1.4rem">⚡</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SLIDE 6 – ARE YOU READY ═══ -->
+  <div class="slide" id="s6">
+    <div class="map-bg"></div>
+    <div class="gold-border-frame"></div>
+    <div class="rocket">🚀</div>
+    <h2>Are You Ready to Start<br><span>Geo Quest?</span></h2>
+    <div class="ready-sub">Travel the world. Answer fast. Claim the crown.</div>
+    <div class="start-btn">LET'S PLAY →</div>
+    <div class="planet-row">
+      <span>🇵🇭</span><span>✈️</span><span>🌏</span><span>✈️</span><span>🗺</span><span>✈️</span><span>🏆</span>
+    </div>
+  </div>
+
+</div><!-- end .slides -->
+
+<!-- ── BOTTOM BAR ── -->
+<div class="bottom-bar">
+  <div class="branding">GEO QUEST</div>
+  <div class="slide-dots">
+    <div class="dot active" onclick="goTo(1)" title="Welcome"></div>
+    <div class="dot" onclick="goTo(2)" title="Overview"></div>
+    <div class="dot" onclick="goTo(3)" title="Level 1"></div>
+    <div class="dot" onclick="goTo(4)" title="Levels 2 & 3"></div>
+    <div class="dot" onclick="goTo(5)" title="Scoring"></div>
+    <div class="dot" onclick="goTo(6)" title="Let's Play"></div>
+  </div>
+  <div class="nav-info" id="slideLabel">Slide 1 of 6</div>
+  <div class="nav-btns">
+    <button class="nb" onclick="prev()">‹</button>
+    <button class="nb" onclick="next()">›</button>
+  </div>
+</div>
+
+<script>
+  const TOTAL = 6;
+  let cur = 1, prev_slide = null;
+
+  function goTo(n) {
+    const old = document.getElementById('s' + cur);
+    old.classList.remove('active');
+    old.classList.add('exit');
+    setTimeout(() => old.classList.remove('exit'), 500);
+
+    document.querySelectorAll('.dot')[cur-1].classList.remove('active');
+    cur = n;
+    document.getElementById('s' + cur).classList.add('active');
+    document.querySelectorAll('.dot')[cur-1].classList.add('active');
+    document.getElementById('slideLabel').textContent = 'Slide ' + cur + ' of ' + TOTAL;
+  }
+
+  function next() { goTo(cur < TOTAL ? cur + 1 : 1); }
+  function prev() { goTo(cur > 1 ? cur - 1 : TOTAL); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next();
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   prev();
+  });
+</script>
+
+</body>
+</html>
